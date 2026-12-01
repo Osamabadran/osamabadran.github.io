@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -66,49 +66,102 @@
     href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
+
+  <!-- Anti-Flash Theme Initialization (Defaults to Warm Cream Light Mode) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('obe-theme');
+        var theme = saved === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#141210' : '#FAF5EA');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Sticky Editorial Navigation -->
-  <header class="site-header" id="top">
-    <nav class="nav-inner container" aria-label="Primary navigation">
-      <a href="#top" class="brand" aria-label="Osama B. Elnezamy home">
-        <span class="brand-mark" aria-hidden="true">
-          <img src="assets/images/design/obe-logo.png" alt="" width="42" height="42" />
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">Osama B. Elnezamy</span>
-        </span>
-      </a>
+  <!-- Floating Glass Pill Navigation -->
+  <header class="site-header">
+    <div class="container nav-pill-wrap">
+      <nav class="nav-inner" aria-label="Primary navigation">
+        <a href="#top" class="brand" aria-label="Osama B. Elnezamy home">
+          <span class="brand-mark" aria-hidden="true">
+            <img class="brand-logo-light" src="assets/images/design/obe-logo.png" alt="" width="42" height="42" />
+            <img class="brand-logo-dark" src="assets/images/design/obe-logo-dark.jpg" alt="" width="42" height="42" />
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Osama B. Elnezamy</span>
+          </span>
+        </a>
 
-      <button
-        class="nav-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="primary-nav-links"
-        aria-label="Toggle navigation menu"
-      >
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-      </button>
+        <div class="nav-right">
+          <div class="nav-links" id="primary-nav-links">
+            <a href="#about" class="nav-spy-link is-active" data-section="about" aria-current="location">About</a>
+            <a href="#projects" class="nav-spy-link" data-section="projects">Portfolio</a>
+            <a href="https://github.com/Osamabadran" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/osama-b-elnezamy" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="mailto:oysama@gmail.com" class="nav-link-cta">Contact</a>
+          </div>
 
-      <div class="nav-links" id="primary-nav-links">
-        <a href="#about">About</a>
-        <a href="#projects">Portfolio</a>
-        <a href="https://github.com/Osamabadran" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/osama-b-elnezamy" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="mailto:oysama@gmail.com" class="nav-link-cta">Contact</a>
-      </div>
-    </nav>
+          <div class="nav-actions">
+            <button
+              type="button"
+              class="theme-toggle"
+              id="theme-toggle"
+              aria-label="Toggle dark mode"
+              aria-pressed="false"
+              title="Toggle light and dark theme"
+            >
+              <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M12 2.5v2.2M12 19.3v2.2M4.22 4.22l1.56 1.56M18.22 18.22l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.22 19.78l1.56-1.56M18.22 5.78l1.56-1.56"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+
+            <button
+              class="nav-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="primary-nav-links"
+              aria-label="Toggle navigation menu"
+            >
+              <span class="nav-toggle-bar"></span>
+              <span class="nav-toggle-bar"></span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
   </header>
 
   <main id="main-content">
     <!-- Editorial Hero & Profile Section -->
     <section class="hero" id="about" aria-labelledby="hero-heading">
       <div class="container">
-        <!-- Editorial Masthead Row with Seamless Compact Animated O.B.E. Emblem -->
+        <!-- Editorial Masthead Row with Seamless Dual-Theme Animated O.B.E. Emblem -->
         <div class="hero-masthead">
           <div class="hero-masthead-copy">
             <div class="eyebrow-row">
@@ -161,7 +214,7 @@
               title="Click to pause or play O.B.E. emblem"
             >
               <video
-                class="obe-motion-video"
+                class="obe-motion-video obe-video-light"
                 autoplay
                 muted
                 loop
@@ -170,6 +223,17 @@
                 poster="assets/images/design/obe-logo.png"
               >
                 <source src="assets/images/design/obe-motion.mp4" type="video/mp4" />
+              </video>
+              <video
+                class="obe-motion-video obe-video-dark"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+                poster="assets/images/design/obe-logo-dark.jpg"
+              >
+                <source src="assets/images/design/obe-motion-dark.mp4" type="video/mp4" />
               </video>
               <span class="obe-motion-hint" aria-hidden="true">Pause</span>
             </button>
@@ -256,7 +320,9 @@
         <div class="pillars-grid" aria-label="Academic and clinical highlights">
           <div class="pillar-card">
             <span class="pillar-index">01</span>
-            <h2 class="pillar-title">B.Sc. PT · 3.92 GPA</h2>
+            <h2 class="pillar-title">
+              B.Sc. PT · <span class="stat-counter" data-target="3.92" data-decimals="2">3.92</span> GPA
+            </h2>
             <p class="pillar-desc">Physical Therapy Intern · Pharos University in Alexandria (Honors)</p>
           </div>
           <div class="pillar-card">
@@ -524,6 +590,22 @@
     </div>
   </footer>
 
+  <!-- Floating Back-to-Top Button -->
+  <button
+    type="button"
+    class="back-to-top"
+    id="back-to-top"
+    aria-label="Scroll back to top"
+    title="Back to top"
+  >
+    <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 19V5m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <!-- GSAP 3.12.5 + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
