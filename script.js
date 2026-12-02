@@ -1,6 +1,12 @@
 (() => {
   'use strict';
 
+  function refreshScrollTriggers() {
+    if (typeof window.ScrollTrigger !== 'undefined') {
+      window.ScrollTrigger.refresh();
+    }
+  }
+
   /* ------------------------------------------------------------------------
      1. Warm Dark Mode & Dual Animated O.B.E. Emblem Controller
      ------------------------------------------------------------------------ */
@@ -28,7 +34,6 @@
       return getTheme() === 'dark' ? lightVideo : darkVideo;
     }
 
-    // Prepare both videos for silent, seamless looping regardless of OS motion setting
     [lightVideo, darkVideo].forEach((vid) => {
       if (!vid) return;
       vid.muted = true;
@@ -141,7 +146,6 @@
       });
     });
 
-    // Initialize UI & active video without overwriting stored preference
     applyTheme(getTheme(), false);
   }
 
@@ -185,7 +189,8 @@
       });
 
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && navLinks.classList.contains('is-open')) {
+        const lightboxOpen = document.getElementById('lightbox')?.classList.contains('is-open');
+        if (!lightboxOpen && event.key === 'Escape' && navLinks.classList.contains('is-open')) {
           closeMenu();
           toggle.focus();
         }
@@ -238,7 +243,6 @@
     );
     updateScrollUI();
 
-    // Smooth anchor scrolling & Back-to-Top action
     function smoothScrollToTop() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -268,7 +272,276 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. GSAP + ScrollTrigger Motion System & Smooth Portfolio Filtering
+     3. Inline Carousels, Global Lightbox & Interactive Skill Spotlights
+     ------------------------------------------------------------------------ */
+  function initCaseStudyInteractions() {
+    const hasGSAP = typeof window.gsap !== 'undefined';
+
+    // Global Lightbox Elements & State
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const lightboxClose = document.getElementById('lightbox-close');
+    const lightboxPrev = document.getElementById('lightbox-prev');
+    const lightboxNext = document.getElementById('lightbox-next');
+
+    let activeGroup = [];
+    let activeSlideIndex = 0;
+    let activeProjectTitle = '';
+    let lastFocusedTrigger = null;
+
+    function renderLightboxSlide() {
+      if (!lightbox || !activeGroup.length) return;
+      const item = activeGroup[activeSlideIndex];
+      const total = activeGroup.length;
+
+      if (lightboxImg) {
+        lightboxImg.src = item.src;
+        lightboxImg.alt = item.alt;
+      }
+      if (lightboxTitle) {
+        lightboxTitle.textContent = item.label
+          ? `${activeProjectTitle} · ${item.label}`
+          : activeProjectTitle;
+      }
+      if (lightboxCaption) {
+        lightboxCaption.textContent = item.caption || item.alt || '';
+      }
+      if (lightboxCounter) {
+        if (total > 1) {
+          lightboxCounter.hidden = false;
+          lightboxCounter.textContent = `${activeSlideIndex + 1} / ${total}`;
+        } else {
+          lightboxCounter.hidden = true;
+        }
+      }
+      if (lightboxPrev) lightboxPrev.hidden = total <= 1;
+      if (lightboxNext) lightboxNext.hidden = total <= 1;
+    }
+
+    function openLightbox(group, index, projectTitle, triggerEl) {
+      if (!lightbox || !group.length) return;
+      activeGroup = group;
+      activeSlideIndex = index;
+      activeProjectTitle = projectTitle;
+      lastFocusedTrigger = triggerEl || document.activeElement;
+
+      renderLightboxSlide();
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-modal-open');
+
+      if (lightboxClose) {
+        lightboxClose.focus();
+      }
+    }
+
+    function closeLightbox() {
+      if (!lightbox || !lightbox.classList.contains('is-open')) return;
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-modal-open');
+
+      if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+        lastFocusedTrigger.focus();
+      }
+    }
+
+    function stepLightbox(delta) {
+      if (activeGroup.length <= 1) return;
+      activeSlideIndex = (activeSlideIndex + delta + activeGroup.length) % activeGroup.length;
+      renderLightboxSlide();
+    }
+
+    if (lightbox) {
+      lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => {
+        el.addEventListener('click', closeLightbox);
+      });
+      if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+      if (lightboxPrev) lightboxPrev.addEventListener('click', () => stepLightbox(-1));
+      if (lightboxNext) lightboxNext.addEventListener('click', () => stepLightbox(1));
+
+      lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox || event.target.classList.contains('lightbox-stage')) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeLightbox();
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          stepLightbox(-1);
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          stepLightbox(1);
+        }
+      });
+    }
+
+    // 3a. Initialize Inline Carousels & Wire Lightbox Triggers
+    document.querySelectorAll('[data-carousel]').forEach((carouselEl) => {
+      const stageBtn = carouselEl.querySelector('.carousel-stage');
+      const slides = Array.from(carouselEl.querySelectorAll('.carousel-slide'));
+      const labelEl = carouselEl.querySelector('.carousel-label');
+      const counterEl = carouselEl.querySelector('.carousel-counter');
+      const dots = Array.from(carouselEl.querySelectorAll('.carousel-dot'));
+      const prevBtn = carouselEl.querySelector('.carousel-arrow.prev');
+      const nextBtn = carouselEl.querySelector('.carousel-arrow.next');
+      const projectTitle = carouselEl.dataset.projectTitle || 'Case Study';
+
+      if (!slides.length) return;
+
+      let currentIndex = 0;
+
+      const slideData = slides.map((img) => ({
+        src: img.getAttribute('src') || '',
+        alt: img.getAttribute('alt') || '',
+        label: img.dataset.label || '',
+        caption: img.dataset.caption || ''
+      }));
+
+      function goToSlide(nextIdx) {
+        currentIndex = (nextIdx + slides.length) % slides.length;
+
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle('is-active', idx === currentIndex);
+        });
+
+        dots.forEach((dot, idx) => {
+          const active = idx === currentIndex;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-selected', String(active));
+        });
+
+        if (labelEl && slideData[currentIndex].label) {
+          labelEl.textContent = slideData[currentIndex].label;
+        }
+
+        if (counterEl && slides.length > 1) {
+          counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+        }
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          goToSlide(currentIndex - 1);
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          goToSlide(currentIndex + 1);
+        });
+      }
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const idx = parseInt(dot.dataset.slide || '0', 10);
+          if (!Number.isNaN(idx)) goToSlide(idx);
+        });
+      });
+
+      if (stageBtn) {
+        stageBtn.addEventListener('click', () => {
+          openLightbox(slideData, currentIndex, projectTitle, stageBtn);
+        });
+      }
+    });
+
+    // 3b. Initialize Interactive Skill Spotlights ("Tap a skill to explore")
+    document.querySelectorAll('.skill-spotlight').forEach((spotlightEl) => {
+      const buttons = Array.from(spotlightEl.querySelectorAll('.tag-interactive'));
+      const drawer = spotlightEl.querySelector('.skill-detail-drawer');
+      const titleEl = spotlightEl.querySelector('.skill-detail-title');
+      const textEl = spotlightEl.querySelector('.skill-detail-text');
+
+      if (!buttons.length || !drawer || !titleEl || !textEl) return;
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const wasActive = btn.classList.contains('is-active');
+
+          buttons.forEach((other) => {
+            other.classList.remove('is-active');
+            other.setAttribute('aria-expanded', 'false');
+          });
+
+          if (wasActive) {
+            if (hasGSAP) {
+              window.gsap.to(drawer, {
+                height: 0,
+                opacity: 0,
+                duration: 0.22,
+                ease: 'power2.out',
+                onComplete: () => {
+                  drawer.hidden = true;
+                  window.gsap.set(drawer, { clearProps: 'height,opacity' });
+                  refreshScrollTriggers();
+                }
+              });
+            } else {
+              drawer.hidden = true;
+              refreshScrollTriggers();
+            }
+            return;
+          }
+
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-expanded', 'true');
+          titleEl.textContent = btn.dataset.skill || btn.textContent.trim();
+          textEl.textContent = btn.dataset.detail || '';
+
+          const wasHidden = drawer.hidden;
+          drawer.hidden = false;
+
+          if (hasGSAP) {
+            window.gsap.killTweensOf(drawer);
+            if (wasHidden) {
+              window.gsap.fromTo(
+                drawer,
+                { height: 0, opacity: 0 },
+                {
+                  height: 'auto',
+                  opacity: 1,
+                  duration: 0.28,
+                  ease: 'power3.out',
+                  clearProps: 'height,opacity',
+                  onComplete: refreshScrollTriggers
+                }
+              );
+            } else {
+              window.gsap.fromTo(
+                drawer.querySelector('.skill-detail-inner'),
+                { opacity: 0.35, y: 4 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.22,
+                  ease: 'power2.out',
+                  clearProps: 'transform,opacity',
+                  onComplete: refreshScrollTriggers
+                }
+              );
+            }
+          } else {
+            refreshScrollTriggers();
+          }
+        });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     4. GSAP + ScrollTrigger Motion System & Smooth Portfolio Filtering
      ------------------------------------------------------------------------ */
   function initMotionAndPortfolio() {
     const hasGSAP = typeof window.gsap !== 'undefined';
@@ -283,7 +556,7 @@
     if (hasGSAP) {
       const gsap = window.gsap;
 
-      // 3a. Hero staggered entrance (strictly excludes .hero-emblem-lockup & .obe-motion-trigger)
+      // 4a. Hero staggered entrance (strictly excludes .hero-emblem-lockup & .obe-motion-trigger)
       const heroTargets = [
         ...document.querySelectorAll('.eyebrow-pill'),
         ...document.querySelectorAll('#hero-heading'),
@@ -305,7 +578,7 @@
       if (hasScrollTrigger) {
         const ScrollTrigger = window.ScrollTrigger;
 
-        // 3b. Four Core Pillars staggered reveal
+        // 4b. Four Core Pillars staggered reveal
         const pillarCards = gsap.utils.toArray('.pillar-card');
         if (pillarCards.length) {
           gsap.from(pillarCards, {
@@ -323,7 +596,7 @@
           });
         }
 
-        // 3c. Animated GPA Counter (0.00 -> 3.92 over 1.1s)
+        // 4c. Animated GPA Counter (0.00 -> 3.92 over 1.1s)
         document.querySelectorAll('.stat-counter').forEach((counterEl) => {
           const target = parseFloat(counterEl.dataset.target || '0');
           const decimals = parseInt(counterEl.dataset.decimals || '2', 10);
@@ -351,7 +624,7 @@
           });
         });
 
-        // 3d. Featured Telegram Channel Banner reveal
+        // 4d. Featured Telegram Channel Banner reveal
         const channelCard = document.querySelector('.channel-card');
         if (channelCard) {
           gsap.from(channelCard, {
@@ -368,7 +641,7 @@
           });
         }
 
-        // 3e. Portfolio Section Header & Project Cards staggered reveal
+        // 4e. Portfolio Section Header & 6 Visual Case Study Cards staggered reveal
         const sectionHeader = document.querySelector('.portfolio-section .section-header');
         if (sectionHeader) {
           gsap.from(sectionHeader, {
@@ -379,7 +652,7 @@
             clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: sectionHeader,
-              start: 'top 86%',
+              start: 'top 88%',
               once: true
             }
           });
@@ -396,16 +669,33 @@
             clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: '#project-grid',
-              start: 'top 86%',
+              start: 'top 88%',
               once: true
             }
           });
           gridRevealTrigger = gridTween.scrollTrigger || null;
         }
+
+        // 4f. Subtle "Currently Working On" pill reveal
+        const currentlyStrip = document.querySelector('.currently-strip');
+        if (currentlyStrip) {
+          gsap.from(currentlyStrip, {
+            y: 16,
+            opacity: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: currentlyStrip,
+              start: 'top 92%',
+              once: true
+            }
+          });
+        }
       }
     }
 
-    // 3f. Filterable Portfolio Grid (GSAP-powered with CSS fallback)
+    // 4g. Filterable Portfolio Grid (GSAP-powered with CSS fallback)
     const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
     const cards = Array.from(document.querySelectorAll('.project-card'));
 
@@ -450,19 +740,18 @@
             stagger: 0.05,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
-            overwrite: true
+            overwrite: true,
+            onComplete: refreshScrollTriggers
           }
         );
-
-        if (hasScrollTrigger) {
-          window.ScrollTrigger.refresh();
-        }
+        refreshScrollTriggers();
       } else {
         visibleCards.forEach((card, idx) => {
           void card.offsetWidth;
           card.style.animationDelay = `${Math.min(idx * 45, 225)}ms`;
           card.classList.add('is-entering');
         });
+        refreshScrollTriggers();
       }
     }
 
@@ -484,6 +773,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initThemeAndEmblem();
     initNavigationAndScroll();
+    initCaseStudyInteractions();
     initMotionAndPortfolio();
   });
 })();
