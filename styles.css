@@ -2,6 +2,14 @@
    Osama B. Elnezamy (O.B.E.) — Warm Editorial Design System (Light & Dark)
    ========================================================================== */
 
+@font-face {
+  font-family: 'ZeyadaCustom';
+  src: url('assets/fonts/zeyada.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Core Palette — Warm Cream Editorial (Default Light Mode) */
   --bg: #FAF5EA;
@@ -564,19 +572,32 @@ button {
   stroke-dashoffset: 160;
 }
 
-/* Word 1 ("Research"): snappy 3-pass Z-draw */
-.scribble-first .s1 { animation: scribble-sweep-1 0.19s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
-.scribble-first .s2 { animation: scribble-sweep-2 0.17s cubic-bezier(0.22, 1, 0.36, 1) 0.61s both; }
-.scribble-first .s3 { animation: scribble-sweep-3 0.15s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both; }
+/* CSS Fallback 10s Loop (used when GSAP is offline; disabled when .is-gsap-scribble is active) */
+#hero-heading:not(.is-gsap-scribble) .scribble-fill {
+  animation: scribble-fill-cycle 11.6s ease-in-out infinite;
+}
 
-/* Word 2 ("Practice"): draws right after "Research" finishes */
-.scribble-second .s1 { animation: scribble-sweep-1 0.19s cubic-bezier(0.22, 1, 0.36, 1) 1.02s both; }
-.scribble-second .s2 { animation: scribble-sweep-2 0.17s cubic-bezier(0.22, 1, 0.36, 1) 1.18s both; }
-.scribble-second .s3 { animation: scribble-sweep-3 0.15s cubic-bezier(0.22, 1, 0.36, 1) 1.32s both; }
+#hero-heading:not(.is-gsap-scribble) .scribble-first .s1 { animation: scribble-loop-first-1 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading:not(.is-gsap-scribble) .scribble-first .s2 { animation: scribble-loop-first-2 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading:not(.is-gsap-scribble) .scribble-first .s3 { animation: scribble-loop-first-3 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 
-@keyframes scribble-sweep-1 { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
-@keyframes scribble-sweep-2 { from { stroke-dashoffset: 220; } to { stroke-dashoffset: 0; } }
-@keyframes scribble-sweep-3 { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+#hero-heading:not(.is-gsap-scribble) .scribble-second .s1 { animation: scribble-loop-second-1 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading:not(.is-gsap-scribble) .scribble-second .s2 { animation: scribble-loop-second-2 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading:not(.is-gsap-scribble) .scribble-second .s3 { animation: scribble-loop-second-3 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+@keyframes scribble-fill-cycle {
+  0%, 95.5% { opacity: 1; }
+  98.8%, 99.9% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes scribble-loop-first-1 { 0%, 3.8% { stroke-dashoffset: 260; } 5.5%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 260; } }
+@keyframes scribble-loop-first-2 { 0%, 5.2% { stroke-dashoffset: 220; } 6.8%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 220; } }
+@keyframes scribble-loop-first-3 { 0%, 6.5% { stroke-dashoffset: 160; } 7.9%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 160; } }
+
+@keyframes scribble-loop-second-1 { 0%, 8.8% { stroke-dashoffset: 260; } 10.5%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 260; } }
+@keyframes scribble-loop-second-2 { 0%, 10.2% { stroke-dashoffset: 220; } 11.8%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 220; } }
+@keyframes scribble-loop-second-3 { 0%, 11.4% { stroke-dashoffset: 160; } 12.8%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 160; } }
 
 /* Seamless, Background-less Dual-Theme Animated O.B.E. Motion Emblem
    IMPORTANT: Never set transform, opacity < 1, overflow: hidden, or isolation: isolate
@@ -723,8 +744,23 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--gold-text);
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.25rem;
   transition: color 0.35s ease;
+}
+
+.arabic-greeting {
+  font-family: 'ZeyadaCustom', 'Cairo', sans-serif;
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: normal;
+  line-height: 1.35;
+  color: var(--maroon);
+  width: fit-content;
+  margin: 0.25rem auto 0.75rem 0;
+  transition: color 0.35s ease;
+}
+
+:root[data-theme="dark"] .arabic-greeting {
+  color: var(--gold);
 }
 
 .editorial-bio {
@@ -2199,7 +2235,7 @@ button {
   }
 }
 
-/* Reduced Motion — respect UI transitions while preserving compact brand emblems & scribble */
+/* Reduced Motion — respect UI transitions and keep scribble statically drawn without looping */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -2225,5 +2261,15 @@ button {
   .carousel-slide.is-active,
   .currently-pulse {
     animation: none;
+  }
+
+  #hero-heading .scribble-reveal {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  #hero-heading .scribble-fill {
+    animation: none !important;
+    opacity: 1 !important;
   }
 }

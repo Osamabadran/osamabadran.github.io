@@ -556,7 +556,90 @@
     if (hasGSAP) {
       const gsap = window.gsap;
 
-      // 4a. Hero staggered entrance (strictly excludes .hero-emblem-lockup & .obe-motion-trigger)
+      // 4a. Hero yellow brush scribble 10-second loop (respects prefers-reduced-motion)
+      const heroHeading = document.getElementById('hero-heading');
+      if (heroHeading) {
+        heroHeading.classList.add('is-gsap-scribble');
+
+        const fills = heroHeading.querySelectorAll('.scribble-fill');
+        const firstS1 = heroHeading.querySelector('.scribble-first .s1');
+        const firstS2 = heroHeading.querySelector('.scribble-first .s2');
+        const firstS3 = heroHeading.querySelector('.scribble-first .s3');
+        const secondS1 = heroHeading.querySelector('.scribble-second .s1');
+        const secondS2 = heroHeading.querySelector('.scribble-second .s2');
+        const secondS3 = heroHeading.querySelector('.scribble-second .s3');
+        const allReveals = [firstS1, firstS2, firstS3, secondS1, secondS2, secondS3].filter(Boolean);
+
+        const reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let scribbleIntroTl = null;
+        let scribbleLoopTl = null;
+
+        function stopAndShowStaticScribble() {
+          if (scribbleIntroTl) {
+            scribbleIntroTl.kill();
+            scribbleIntroTl = null;
+          }
+          if (scribbleLoopTl) {
+            scribbleLoopTl.kill();
+            scribbleLoopTl = null;
+          }
+          gsap.set(fills, { opacity: 1 });
+          gsap.set(allReveals, { strokeDashoffset: 0 });
+        }
+
+        function startScribbleLoop() {
+          if (reducedMotionMql.matches || allReveals.length < 6) {
+            stopAndShowStaticScribble();
+            return;
+          }
+
+          if (scribbleIntroTl) scribbleIntroTl.kill();
+          if (scribbleLoopTl) scribbleLoopTl.kill();
+
+          gsap.set(fills, { opacity: 1 });
+          gsap.set([firstS1, secondS1], { strokeDashoffset: 260 });
+          gsap.set([firstS2, secondS2], { strokeDashoffset: 220 });
+          gsap.set([firstS3, secondS3], { strokeDashoffset: 160 });
+
+          // Initial draw on page load
+          scribbleIntroTl = gsap.timeline({
+            delay: 0.45,
+            onComplete: () => {
+              if (reducedMotionMql.matches) return;
+              // Repeating 10-second loop: soft fade out -> reset offsets -> restore opacity -> redraw
+              scribbleLoopTl = gsap.timeline({ delay: 10, repeat: -1, repeatDelay: 10 });
+              scribbleLoopTl
+                .to(fills, { opacity: 0, duration: 0.35, ease: 'power2.inOut' })
+                .set([firstS1, secondS1], { strokeDashoffset: 260 })
+                .set([firstS2, secondS2], { strokeDashoffset: 220 })
+                .set([firstS3, secondS3], { strokeDashoffset: 160 })
+                .set(fills, { opacity: 1 })
+                .to(firstS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' }, '+=0.08')
+                .to(firstS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
+                .to(firstS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03')
+                .to(secondS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' }, '+=0.11')
+                .to(secondS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
+                .to(secondS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03');
+            }
+          });
+
+          scribbleIntroTl
+            .to(firstS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' })
+            .to(firstS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
+            .to(firstS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03')
+            .to(secondS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' }, '+=0.11')
+            .to(secondS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
+            .to(secondS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03');
+        }
+
+        startScribbleLoop();
+
+        if (typeof reducedMotionMql.addEventListener === 'function') {
+          reducedMotionMql.addEventListener('change', startScribbleLoop);
+        }
+      }
+
+      // 4b. Hero staggered entrance (strictly excludes .hero-emblem-lockup & .obe-motion-trigger)
       const heroTargets = [
         ...document.querySelectorAll('.eyebrow-pill'),
         ...document.querySelectorAll('#hero-heading'),
