@@ -272,7 +272,317 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Inline Carousels, Global Lightbox & Interactive Skill Spotlights
+     3. Interactive Spider-Web Story ("Weave the Web")
+     ------------------------------------------------------------------------ */
+  function initStoryWeb() {
+    const card = document.getElementById('story-web');
+    if (!card) return;
+
+    const hasGSAP = typeof window.gsap !== 'undefined';
+    const reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const statusText = document.getElementById('story-web-status-text');
+    const completeBtn = document.getElementById('story-web-complete');
+    const resetBtn = document.getElementById('story-web-reset');
+    const panelCopy = card.querySelector('.story-web-panel-copy');
+    const tagEl = document.getElementById('story-web-tag');
+    const headingEl = document.getElementById('story-web-heading');
+    const descEl = document.getElementById('story-web-desc');
+    const synthesisEl = document.getElementById('story-web-synthesis');
+    const nextBtn = document.getElementById('story-web-next');
+    const nextLabel = document.getElementById('story-web-next-label');
+
+    const nodeEls = Array.from(card.querySelectorAll('.web-node'));
+    const threadEls = Array.from(card.querySelectorAll('.web-thread'));
+
+    const INITIAL_CONTENT = {
+      tag: 'Weave the Web',
+      title: 'Follow the thread',
+      html: 'Click node 01—or any point on the web—to trace how my clinical practice, research, data analysis, and visual education connect.'
+    };
+
+    const NODE_DATA = {
+      1: {
+        tag: '01 · Orthopedic & Neuro Rehab',
+        title: 'Clinical Care',
+        html: 'Hands-on adult orthopedic and neurological rehabilitation during my clinical internship and clinic shifts—grounded in structured SOAP reasoning and functional movement recovery.'
+      },
+      2: {
+        tag: '02 · Systematic Reviews & Meta-Analysis',
+        title: 'Research',
+        html: 'Clinical evidence synthesis using PRISMA 2020, Rayyan, RevMan, and robvis—translating complex trial data into clear, trustworthy bedside decisions.'
+      },
+      3: {
+        tag: '03 · Excel · Power BI · DAX · SQL · R',
+        title: 'Data Analysis',
+        html: 'Turning raw operational and healthcare datasets into relational models, DAX KPIs, and executive dashboards that reveal what actually drives outcomes.'
+      },
+      4: {
+        tag: '04 · O.B.E.™ MedComics & Mind Maps',
+        title: 'Visual Rehab',
+        html: 'Making intimidating biomechanics unforgettable through self-illustrated MedComics and clinical mind maps—shared openly with peers on PT <bdi class="ar-text" lang="ar" dir="rtl">عناكب</bdi>.'
+      }
+    };
+
+    // Measure every SVG silk thread's exact geometry length once
+    const threadMap = new Map();
+    threadEls.forEach((path) => {
+      let rawLen = 140;
+      try {
+        if (typeof path.getTotalLength === 'function') {
+          rawLen = path.getTotalLength();
+        }
+      } catch (err) {
+        rawLen = 140;
+      }
+      const len = Math.ceil(rawLen) + 6;
+      path.style.strokeDasharray = `${len}`;
+      path.style.strokeDashoffset = `${len}`;
+      path.setAttribute('stroke-dasharray', String(len));
+      path.setAttribute('stroke-dashoffset', String(len));
+      threadMap.set(path.id, { path, len });
+    });
+
+    const connected = new Set();
+    const wovenIds = new Set();
+    let activeNodeId = null;
+
+    function animateThreadIn(id, delay = 0, duration = 0.48) {
+      if (wovenIds.has(id)) return;
+      const spec = threadMap.get(id);
+      if (!spec) return;
+
+      wovenIds.add(id);
+      const { path, len } = spec;
+      path.classList.add('is-woven');
+
+      if (reducedMotionMql.matches) {
+        path.style.transition = 'none';
+        path.style.strokeDashoffset = '0';
+        path.setAttribute('stroke-dashoffset', '0');
+        return;
+      }
+
+      if (hasGSAP) {
+        window.gsap.killTweensOf(path);
+        window.gsap.fromTo(
+          path,
+          { strokeDashoffset: len, attr: { 'stroke-dashoffset': len } },
+          {
+            strokeDashoffset: 0,
+            attr: { 'stroke-dashoffset': 0 },
+            duration,
+            delay,
+            ease: 'power2.out'
+          }
+        );
+      } else {
+        path.style.transition = `stroke-dashoffset ${duration}s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`;
+        void path.getBoundingClientRect();
+        path.style.strokeDashoffset = '0';
+        path.setAttribute('stroke-dashoffset', '0');
+      }
+    }
+
+    function resetAllThreads() {
+      wovenIds.clear();
+      threadMap.forEach(({ path, len }) => {
+        if (hasGSAP) window.gsap.killTweensOf(path);
+        path.style.transition = 'none';
+        path.classList.remove('is-woven');
+        path.style.strokeDashoffset = `${len}`;
+        path.setAttribute('stroke-dashoffset', String(len));
+      });
+    }
+
+    function getNextRecommendedNode() {
+      for (let i = 1; i <= 4; i += 1) {
+        if (!connected.has(i)) return i;
+      }
+      return null;
+    }
+
+    function syncPanelContent(contentObj, animate = true) {
+      const wasSynthesisHidden = synthesisEl ? synthesisEl.hidden : true;
+      const isComplete = connected.size === 4;
+
+      if (tagEl) tagEl.textContent = contentObj.tag;
+      if (headingEl) headingEl.textContent = contentObj.title;
+      if (descEl) descEl.innerHTML = contentObj.html;
+      if (synthesisEl) synthesisEl.hidden = !isComplete;
+
+      if (animate && hasGSAP && !reducedMotionMql.matches && panelCopy) {
+        window.gsap.killTweensOf(panelCopy);
+        window.gsap.fromTo(
+          panelCopy,
+          { opacity: 0.35, y: 5 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.24,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity'
+          }
+        );
+      }
+
+      if (synthesisEl && wasSynthesisHidden !== synthesisEl.hidden) {
+        refreshScrollTriggers();
+      }
+    }
+
+    function syncControlsAndNodes() {
+      const count = connected.size;
+      const isComplete = count === 4;
+      const nextRec = getNextRecommendedNode();
+
+      card.classList.toggle('is-web-complete', isComplete);
+
+      if (statusText) {
+        statusText.textContent = isComplete
+          ? 'WEB COMPLETE · 4/4 CONNECTED'
+          : `INTERACTIVE THREAD · ${count}/4 CONNECTED`;
+      }
+
+      if (completeBtn) completeBtn.hidden = isComplete;
+      if (resetBtn) resetBtn.hidden = count === 0;
+
+      if (nextLabel) {
+        nextLabel.textContent = 'Next Thread';
+      }
+
+      nodeEls.forEach((nodeEl) => {
+        const id = parseInt(nodeEl.dataset.node || '0', 10);
+        const isConn = connected.has(id);
+        const isSel = activeNodeId === id;
+        const isRec = !isComplete && nextRec === id;
+
+        nodeEl.classList.toggle('is-connected', isConn);
+        nodeEl.classList.toggle('is-selected', isSel);
+        nodeEl.classList.toggle('is-recommended', isRec);
+        nodeEl.setAttribute('aria-pressed', String(isSel));
+      });
+    }
+
+    function weaveUnlockedThreads(prevId = null, currentId = null) {
+      // 1. Radial spoke for every connected node
+      connected.forEach((id) => {
+        animateThreadIn(`web-radial-${id}`, 0, 0.42);
+      });
+
+      // 2. If user jumped diagonally (1<->3 or 2<->4), weave subtle cross-silk chord immediately
+      if (prevId && currentId) {
+        if ((prevId === 1 && currentId === 3) || (prevId === 3 && currentId === 1)) {
+          animateThreadIn('web-chord-1-3', 0.1, 0.46);
+        } else if ((prevId === 2 && currentId === 4) || (prevId === 4 && currentId === 2)) {
+          animateThreadIn('web-chord-2-4', 0.1, 0.46);
+        }
+      }
+
+      // 3. Adjacent outer silk bridges whenever both endpoints are connected
+      const edges = [
+        [1, 2, 'web-edge-1-2'],
+        [2, 3, 'web-edge-2-3'],
+        [3, 4, 'web-edge-3-4'],
+        [4, 1, 'web-edge-4-1']
+      ];
+      edges.forEach(([a, b, edgeId]) => {
+        if (connected.has(a) && connected.has(b)) {
+          animateThreadIn(edgeId, 0.14, 0.5);
+        }
+      });
+
+      // 4. Progressive inner concentric web rings & cardinal completion ribs
+      if (connected.size >= 2) {
+        animateThreadIn('web-ring-inner', 0.18, 0.65);
+      }
+      if (connected.size >= 3) {
+        animateThreadIn('web-ring-mid', 0.22, 0.72);
+      }
+      if (connected.size === 4) {
+        ['web-rib-n', 'web-rib-e', 'web-rib-s', 'web-rib-w'].forEach((ribId, idx) => {
+          animateThreadIn(ribId, 0.12 + idx * 0.06, 0.42);
+        });
+      }
+    }
+
+    function selectNode(nodeId) {
+      if (!NODE_DATA[nodeId]) return;
+      const prevNodeId = activeNodeId;
+      connected.add(nodeId);
+      activeNodeId = nodeId;
+
+      weaveUnlockedThreads(prevNodeId, nodeId);
+      syncControlsAndNodes();
+      syncPanelContent(NODE_DATA[nodeId], true);
+    }
+
+    function completeFullWeb() {
+      [1, 2, 3, 4].forEach((id) => connected.add(id));
+      if (!activeNodeId) activeNodeId = 4;
+
+      // Choreographed 1.2s full-web weave sequence
+      [1, 2, 3, 4].forEach((id, idx) => {
+        animateThreadIn(`web-radial-${id}`, idx * 0.08, 0.38);
+      });
+      ['web-rib-n', 'web-rib-e', 'web-rib-s', 'web-rib-w'].forEach((ribId, idx) => {
+        animateThreadIn(ribId, 0.22 + idx * 0.05, 0.36);
+      });
+      animateThreadIn('web-ring-inner', 0.34, 0.55);
+      animateThreadIn('web-ring-mid', 0.48, 0.62);
+      ['web-edge-1-2', 'web-edge-2-3', 'web-edge-3-4', 'web-edge-4-1'].forEach((edgeId, idx) => {
+        animateThreadIn(edgeId, 0.56 + idx * 0.1, 0.42);
+      });
+
+      syncControlsAndNodes();
+      syncPanelContent(NODE_DATA[activeNodeId], true);
+    }
+
+    function resetWeb() {
+      connected.clear();
+      activeNodeId = null;
+      resetAllThreads();
+      syncControlsAndNodes();
+      syncPanelContent(INITIAL_CONTENT, true);
+    }
+
+    nodeEls.forEach((nodeEl) => {
+      const id = parseInt(nodeEl.dataset.node || '0', 10);
+      nodeEl.addEventListener('click', () => selectNode(id));
+      nodeEl.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectNode(id);
+        }
+      });
+    });
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const nextRec = getNextRecommendedNode();
+        if (nextRec) {
+          selectNode(nextRec);
+        } else {
+          const nextCycle = activeNodeId ? (activeNodeId % 4) + 1 : 1;
+          selectNode(nextCycle);
+        }
+      });
+    }
+
+    if (completeBtn) {
+      completeBtn.addEventListener('click', completeFullWeb);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', resetWeb);
+    }
+
+    syncControlsAndNodes();
+    refreshScrollTriggers();
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Inline Carousels, Global Lightbox & Interactive Skill Spotlights
      ------------------------------------------------------------------------ */
   function initCaseStudyInteractions() {
     const hasGSAP = typeof window.gsap !== 'undefined';
@@ -553,91 +863,158 @@
 
     let gridRevealTrigger = null;
 
-    if (hasGSAP) {
-      const gsap = window.gsap;
-
-      // 4a. Hero yellow brush scribble 10-second loop (respects prefers-reduced-motion)
+    // 4a. Repeating 5-Second Yellow SVG Brush Scribble ("Research" -> "Practice")
+    (function initHeroScribbleLoop() {
       const heroHeading = document.getElementById('hero-heading');
-      if (heroHeading) {
-        heroHeading.classList.add('is-gsap-scribble');
+      if (!heroHeading) return;
 
-        const fills = heroHeading.querySelectorAll('.scribble-fill');
-        const firstS1 = heroHeading.querySelector('.scribble-first .s1');
-        const firstS2 = heroHeading.querySelector('.scribble-first .s2');
-        const firstS3 = heroHeading.querySelector('.scribble-first .s3');
-        const secondS1 = heroHeading.querySelector('.scribble-second .s1');
-        const secondS2 = heroHeading.querySelector('.scribble-second .s2');
-        const secondS3 = heroHeading.querySelector('.scribble-second .s3');
-        const allReveals = [firstS1, firstS2, firstS3, secondS1, secondS2, secondS3].filter(Boolean);
+      const researchPaths = Array.from(
+        heroHeading.querySelectorAll('.scribble-first .scribble-reveal')
+      );
+      const practicePaths = Array.from(
+        heroHeading.querySelectorAll('.scribble-second .scribble-reveal')
+      );
+      const allPaths = [...researchPaths, ...practicePaths];
+      const scribbleSvgs = Array.from(heroHeading.querySelectorAll('.scribble'));
 
-        const reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
-        let scribbleIntroTl = null;
-        let scribbleLoopTl = null;
+      if (!researchPaths.length || !practicePaths.length) return;
 
-        function stopAndShowStaticScribble() {
-          if (scribbleIntroTl) {
-            scribbleIntroTl.kill();
-            scribbleIntroTl = null;
+      // Dynamically measure each path's real length via getTotalLength() (+ round-cap buffer)
+      const pathSpecs = allPaths.map((path) => {
+        let rawLen = 225;
+        try {
+          if (typeof path.getTotalLength === 'function') {
+            rawLen = path.getTotalLength();
           }
-          if (scribbleLoopTl) {
-            scribbleLoopTl.kill();
-            scribbleLoopTl = null;
-          }
-          gsap.set(fills, { opacity: 1 });
-          gsap.set(allReveals, { strokeDashoffset: 0 });
+        } catch (err) {
+          rawLen = 225;
+        }
+        const len = Math.ceil(rawLen) + 16;
+        path.style.strokeDasharray = `${len}`;
+        path.setAttribute('stroke-dasharray', String(len));
+        path.style.setProperty('--path-len', `${len}`);
+        return { path, len };
+      });
+
+      const researchSpecs = pathSpecs.slice(0, researchPaths.length);
+      const practiceSpecs = pathSpecs.slice(researchPaths.length);
+
+      const reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let loopTl = null;
+
+      function showStaticStrokes() {
+        heroHeading.classList.remove('scribble-fallback-loop');
+        if (loopTl) {
+          loopTl.kill();
+          loopTl = null;
+        }
+        scribbleSvgs.forEach((svg) => {
+          svg.style.opacity = '1';
+        });
+        pathSpecs.forEach(({ path }) => {
+          path.style.strokeDashoffset = '0';
+          path.setAttribute('stroke-dashoffset', '0');
+        });
+      }
+
+      function startLoop() {
+        if (reducedMotionMql.matches) {
+          showStaticStrokes();
+          return;
         }
 
-        function startScribbleLoop() {
-          if (reducedMotionMql.matches || allReveals.length < 6) {
-            stopAndShowStaticScribble();
-            return;
-          }
+        if (loopTl) {
+          loopTl.kill();
+          loopTl = null;
+        }
 
-          if (scribbleIntroTl) scribbleIntroTl.kill();
-          if (scribbleLoopTl) scribbleLoopTl.kill();
+        if (hasGSAP) {
+          const gsap = window.gsap;
+          heroHeading.classList.remove('scribble-fallback-loop');
 
-          gsap.set(fills, { opacity: 1 });
-          gsap.set([firstS1, secondS1], { strokeDashoffset: 260 });
-          gsap.set([firstS2, secondS2], { strokeDashoffset: 220 });
-          gsap.set([firstS3, secondS3], { strokeDashoffset: 160 });
-
-          // Initial draw on page load
-          scribbleIntroTl = gsap.timeline({
-            delay: 0.45,
-            onComplete: () => {
-              if (reducedMotionMql.matches) return;
-              // Repeating 10-second loop: soft fade out -> reset offsets -> restore opacity -> redraw
-              scribbleLoopTl = gsap.timeline({ delay: 10, repeat: -1, repeatDelay: 10 });
-              scribbleLoopTl
-                .to(fills, { opacity: 0, duration: 0.35, ease: 'power2.inOut' })
-                .set([firstS1, secondS1], { strokeDashoffset: 260 })
-                .set([firstS2, secondS2], { strokeDashoffset: 220 })
-                .set([firstS3, secondS3], { strokeDashoffset: 160 })
-                .set(fills, { opacity: 1 })
-                .to(firstS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' }, '+=0.08')
-                .to(firstS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
-                .to(firstS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03')
-                .to(secondS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' }, '+=0.11')
-                .to(secondS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
-                .to(secondS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03');
-            }
+          // Start hidden before first draw
+          gsap.set(scribbleSvgs, { opacity: 1 });
+          pathSpecs.forEach(({ path, len }) => {
+            gsap.set(path, {
+              strokeDashoffset: len,
+              attr: { 'stroke-dashoffset': len }
+            });
           });
 
-          scribbleIntroTl
-            .to(firstS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' })
-            .to(firstS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
-            .to(firstS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03')
-            .to(secondS1, { strokeDashoffset: 0, duration: 0.19, ease: 'power2.out' }, '+=0.11')
-            .to(secondS2, { strokeDashoffset: 0, duration: 0.17, ease: 'power2.out' }, '-=0.03')
-            .to(secondS3, { strokeDashoffset: 0, duration: 0.15, ease: 'power2.out' }, '-=0.03');
-        }
+          loopTl = gsap.timeline({ repeat: -1, delay: 0.35 });
 
-        startScribbleLoop();
+          // Ensure clean start state on every loop cycle
+          loopTl.set(scribbleSvgs, { opacity: 1 });
+          pathSpecs.forEach(({ path, len }) => {
+            loopTl.set(path, {
+              strokeDashoffset: len,
+              attr: { 'stroke-dashoffset': len }
+            });
+          });
 
-        if (typeof reducedMotionMql.addEventListener === 'function') {
-          reducedMotionMql.addEventListener('change', startScribbleLoop);
+          // Draw "Research" passes in sequence (~0.55s total)
+          researchSpecs.forEach(({ path }, idx) => {
+            loopTl.to(
+              path,
+              {
+                strokeDashoffset: 0,
+                attr: { 'stroke-dashoffset': 0 },
+                duration: 0.21 - idx * 0.015,
+                ease: 'power2.out'
+              },
+              idx === 0 ? '+=0.04' : '-=0.02'
+            );
+          });
+
+          // Immediately draw "Practice" passes in sequence (~0.55s total)
+          practiceSpecs.forEach(({ path }, idx) => {
+            loopTl.to(
+              path,
+              {
+                strokeDashoffset: 0,
+                attr: { 'stroke-dashoffset': 0 },
+                duration: 0.21 - idx * 0.015,
+                ease: 'power2.out'
+              },
+              idx === 0 ? '+=0.06' : '-=0.02'
+            );
+          });
+
+          // Hold fully drawn for 5 seconds, then softly fade strokes out over 0.35s
+          loopTl.to(
+            scribbleSvgs,
+            {
+              opacity: 0,
+              duration: 0.35,
+              ease: 'power2.inOut'
+            },
+            '+=5'
+          );
+
+          // Reset stroke-dashoffset while invisible, restore opacity, and repeat
+          pathSpecs.forEach(({ path, len }) => {
+            loopTl.set(path, {
+              strokeDashoffset: len,
+              attr: { 'stroke-dashoffset': len }
+            });
+          });
+          loopTl.set(scribbleSvgs, { opacity: 1 });
+          loopTl.to({}, { duration: 0.08 });
+        } else {
+          // Offline fallback when GSAP CDN is unavailable
+          heroHeading.classList.add('scribble-fallback-loop');
         }
       }
+
+      startLoop();
+
+      if (typeof reducedMotionMql.addEventListener === 'function') {
+        reducedMotionMql.addEventListener('change', startLoop);
+      }
+    })();
+
+    if (hasGSAP) {
+      const gsap = window.gsap;
 
       // 4b. Hero staggered entrance (strictly excludes .hero-emblem-lockup & .obe-motion-trigger)
       const heroTargets = [
@@ -856,6 +1233,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initThemeAndEmblem();
     initNavigationAndScroll();
+    initStoryWeb();
     initCaseStudyInteractions();
     initMotionAndPortfolio();
   });

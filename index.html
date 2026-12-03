@@ -237,6 +237,9 @@
               </video>
               <span class="obe-motion-hint" aria-hidden="true">Pause</span>
             </button>
+            <p class="arabic-greeting" lang="ar" dir="rtl">
+              <span>يا</span><span>أهلًا</span><span>وسهلًا</span><span dir="ltr">:)</span>
+            </p>
           </div>
         </div>
 
@@ -261,27 +264,189 @@
 
           <div class="bio-column">
             <p class="bio-kicker">Editorial Profile</p>
-            <p class="arabic-greeting" lang="ar" dir="rtl">يـا أهـلًا وسـهلًا :)</p>
             <div class="editorial-bio">
               <p class="bio-lead">
                 I’m <strong>Osama Badran Elnezamy</strong>, a <strong>Physical Therapy Intern</strong> holding a
                 <strong>B.Sc. in Physical Therapy</strong> with Honors from Pharos University in Alexandria.
               </p>
-              <p>
-                My work sits at the intersection of bedside care, rigorous research, and analytical clarity. I combine
-                hands-on <strong>orthopedic &amp; neurological rehabilitation</strong> with
-                <strong>clinical research &amp; evidence synthesis</strong> (systematic reviews and meta-analyses),
-                <strong>healthcare data analysis</strong> using Excel, Power BI, DAX, SQL, and R, and
-                <strong>visual rehab education</strong> through <em>O.B.E.™ MedComics</em> and clinical mind maps.
-              </p>
             </div>
 
-            <ul class="pillar-tags" aria-label="Core professional pillars">
-              <li>Orthopedic &amp; Neuro Rehab</li>
-              <li>Systematic Reviews &amp; Meta-Analysis</li>
-              <li>Excel · Power BI · DAX · SQL · R</li>
-              <li>O.B.E.™ MedComics &amp; Mind Maps</li>
-            </ul>
+            <!-- Interactive Spider-Web Story ("Weave the Web") -->
+            <div class="story-web-card" id="story-web" aria-label="Interactive career pillars web">
+              <div class="story-web-topbar">
+                <span class="story-web-status" id="story-web-status" aria-live="polite">
+                  <span class="story-web-status-dot" aria-hidden="true"></span>
+                  <span id="story-web-status-text">INTERACTIVE THREAD · 0/4 CONNECTED</span>
+                </span>
+                <div class="story-web-controls">
+                  <button type="button" class="story-web-ctrl" id="story-web-complete">
+                    Complete Web
+                  </button>
+                  <button type="button" class="story-web-ctrl story-web-ctrl-muted" id="story-web-reset" hidden>
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <div class="story-web-body">
+                <!-- Left/Top: Architectural SVG Spider-Web Canvas -->
+                <div class="story-web-canvas-wrap">
+                  <svg
+                    class="story-web-svg"
+                    viewBox="0 0 360 230"
+                    role="group"
+                    aria-label="Four-pillar interactive spider web diagram"
+                  >
+                    <!-- Faint Architectural Guide Geometry -->
+                    <g class="web-guides" aria-hidden="true">
+                      <!-- 8 Radial Guide Spokes -->
+                      <line x1="180" y1="115" x2="96" y2="51" />
+                      <line x1="180" y1="115" x2="180" y2="28" />
+                      <line x1="180" y1="115" x2="264" y2="51" />
+                      <line x1="180" y1="115" x2="286" y2="115" />
+                      <line x1="180" y1="115" x2="264" y2="179" />
+                      <line x1="180" y1="115" x2="180" y2="202" />
+                      <line x1="180" y1="115" x2="96" y2="179" />
+                      <line x1="180" y1="115" x2="74" y2="115" />
+                      <!-- Faint Concentric Octagonal Web Guides -->
+                      <polygon points="148,91 180,82 212,91 220,115 212,139 180,148 148,139 140,115" />
+                      <polygon points="122,71 180,55 238,71 253,115 238,159 180,175 122,159 107,115" />
+                      <path d="M 96 51 Q 138 43 180 34 Q 222 43 264 51 Q 272 83 280 115 Q 272 147 264 179 Q 222 187 180 196 Q 138 187 96 179 Q 88 147 80 115 Q 88 83 96 51 Z" />
+                    </g>
+
+                    <!-- Active Woven Silk Threads (Animated via getTotalLength) -->
+                    <g class="web-threads" aria-hidden="true">
+                      <!-- Cardinal Secondary Ribs (woven on full completion) -->
+                      <path class="web-thread web-thread-subtle" id="web-rib-n" d="M 180 115 L 180 34" />
+                      <path class="web-thread web-thread-subtle" id="web-rib-e" d="M 180 115 L 280 115" />
+                      <path class="web-thread web-thread-subtle" id="web-rib-s" d="M 180 115 L 180 196" />
+                      <path class="web-thread web-thread-subtle" id="web-rib-w" d="M 180 115 L 80 115" />
+
+                      <!-- Inner & Mid Concentric Silk Rings -->
+                      <path
+                        class="web-thread web-thread-gold"
+                        id="web-ring-inner"
+                        d="M 148 91 Q 164 87 180 82 Q 196 87 212 91 Q 215 103 220 115 Q 215 127 212 139 Q 196 143 180 148 Q 164 143 148 139 Q 145 127 140 115 Q 145 103 148 91 Z"
+                      />
+                      <path
+                        class="web-thread web-thread-subtle"
+                        id="web-ring-mid"
+                        d="M 122 71 Q 151 64 180 55 Q 209 64 238 71 Q 244 93 253 115 Q 244 137 238 159 Q 209 166 180 175 Q 151 166 122 159 Q 116 137 107 115 Q 116 93 122 71 Z"
+                      />
+
+                      <!-- Primary Radial Spokes (Center O.B.E. -> Pillar Nodes) -->
+                      <path class="web-thread web-thread-primary" id="web-radial-1" d="M 180 115 L 96 51" />
+                      <path class="web-thread web-thread-primary" id="web-radial-2" d="M 180 115 L 264 51" />
+                      <path class="web-thread web-thread-primary" id="web-radial-3" d="M 180 115 L 264 179" />
+                      <path class="web-thread web-thread-primary" id="web-radial-4" d="M 180 115 L 96 179" />
+
+                      <!-- Diagonal Cross-Silk Chords (for out-of-order sequential connections) -->
+                      <path class="web-thread web-thread-subtle" id="web-chord-1-3" d="M 96 51 Q 194 94 264 179" />
+                      <path class="web-thread web-thread-subtle" id="web-chord-2-4" d="M 264 51 Q 166 94 96 179" />
+
+                      <!-- Outer Sequential Silk Bridges (01 -> 02 -> 03 -> 04 -> 01) -->
+                      <path class="web-thread web-thread-outer" id="web-edge-1-2" d="M 96 51 Q 138 43 180 34 Q 222 43 264 51" />
+                      <path class="web-thread web-thread-outer" id="web-edge-2-3" d="M 264 51 Q 272 83 280 115 Q 272 147 264 179" />
+                      <path class="web-thread web-thread-outer" id="web-edge-3-4" d="M 264 179 Q 222 187 180 196 Q 138 187 96 179" />
+                      <path class="web-thread web-thread-outer" id="web-edge-4-1" d="M 96 179 Q 88 147 80 115 Q 88 83 96 51" />
+                    </g>
+
+                    <!-- Central Anchor Node: O.B.E. -->
+                    <g class="web-hub" aria-hidden="true">
+                      <circle class="web-hub-halo" cx="180" cy="115" r="25" />
+                      <circle class="web-hub-disc" cx="180" cy="115" r="19" />
+                      <text class="web-hub-label" x="180" y="118.5" text-anchor="middle">O.B.E.</text>
+                    </g>
+
+                    <!-- Node 01: Clinical Care (Top-Left) -->
+                    <g
+                      class="web-node is-recommended"
+                      role="button"
+                      tabindex="0"
+                      data-node="1"
+                      aria-pressed="false"
+                      aria-label="01 Clinical Care — Orthopedic and Neuro Rehab"
+                    >
+                      <circle class="web-node-hit" cx="96" cy="51" r="25" />
+                      <circle class="web-node-pulse" cx="96" cy="51" r="17" />
+                      <circle class="web-node-disc" cx="96" cy="51" r="12.5" />
+                      <text class="web-node-num" x="96" y="54.5" text-anchor="middle">01</text>
+                      <text class="web-node-title" x="96" y="27" text-anchor="middle">Clinical Care</text>
+                    </g>
+
+                    <!-- Node 02: Research (Top-Right) -->
+                    <g
+                      class="web-node"
+                      role="button"
+                      tabindex="0"
+                      data-node="2"
+                      aria-pressed="false"
+                      aria-label="02 Research — Systematic Reviews and Meta-Analysis"
+                    >
+                      <circle class="web-node-hit" cx="264" cy="51" r="25" />
+                      <circle class="web-node-pulse" cx="264" cy="51" r="17" />
+                      <circle class="web-node-disc" cx="264" cy="51" r="12.5" />
+                      <text class="web-node-num" x="264" y="54.5" text-anchor="middle">02</text>
+                      <text class="web-node-title" x="264" y="27" text-anchor="middle">Research</text>
+                    </g>
+
+                    <!-- Node 03: Data Analysis (Bottom-Right) -->
+                    <g
+                      class="web-node"
+                      role="button"
+                      tabindex="0"
+                      data-node="3"
+                      aria-pressed="false"
+                      aria-label="03 Data Analysis — Excel, Power BI, DAX, SQL, and R"
+                    >
+                      <circle class="web-node-hit" cx="264" cy="179" r="25" />
+                      <circle class="web-node-pulse" cx="264" cy="179" r="17" />
+                      <circle class="web-node-disc" cx="264" cy="179" r="12.5" />
+                      <text class="web-node-num" x="264" y="182.5" text-anchor="middle">03</text>
+                      <text class="web-node-title" x="264" y="211" text-anchor="middle">Data Analysis</text>
+                    </g>
+
+                    <!-- Node 04: Visual Rehab (Bottom-Left) -->
+                    <g
+                      class="web-node"
+                      role="button"
+                      tabindex="0"
+                      data-node="4"
+                      aria-pressed="false"
+                      aria-label="04 Visual Rehab — O.B.E. MedComics and Mind Maps"
+                    >
+                      <circle class="web-node-hit" cx="96" cy="179" r="25" />
+                      <circle class="web-node-pulse" cx="96" cy="179" r="17" />
+                      <circle class="web-node-disc" cx="96" cy="179" r="12.5" />
+                      <text class="web-node-num" x="96" y="182.5" text-anchor="middle">04</text>
+                      <text class="web-node-title" x="96" y="211" text-anchor="middle">Visual Rehab</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Right/Bottom: Live Story Readout Panel -->
+                <div class="story-web-panel" id="story-web-panel" aria-live="polite">
+                  <div class="story-web-panel-copy">
+                    <span class="story-web-tag" id="story-web-tag">Weave the Web</span>
+                    <h3 class="story-web-heading" id="story-web-heading">Follow the thread</h3>
+                    <p class="story-web-desc" id="story-web-desc">
+                      Click node 01—or any point on the web—to trace how my clinical practice, research, data
+                      analysis, and visual education connect.
+                    </p>
+                    <p class="story-web-synthesis" id="story-web-synthesis" hidden>
+                      Everything connects: bedside care informed by research, clarified by data, and shared visually.
+                    </p>
+                  </div>
+
+                  <div class="story-web-panel-footer">
+                    <button type="button" class="story-web-next" id="story-web-next">
+                      <span id="story-web-next-label">Next Thread</span>
+                      <span class="arrow" aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <div class="cta-group">
               <a href="#projects" class="btn btn-primary">

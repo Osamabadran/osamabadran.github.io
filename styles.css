@@ -550,54 +550,47 @@ button {
   fill: #F5C71A;
 }
 
+/* Visible by default in CSS (so strokes render cleanly if JS is disabled).
+   No default CSS animation/transition on paths so GSAP stroke-dashoffset updates never conflict. */
 .scribble-reveal {
   fill: none;
   stroke: #FFFFFF;
   stroke-width: 10;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 260;
-  stroke-dashoffset: 260;
 }
 
-.scribble-reveal.s2 {
-  stroke-width: 9;
-  stroke-dasharray: 220;
-  stroke-dashoffset: 220;
-}
-
+.scribble-reveal.s2,
 .scribble-reveal.s3 {
   stroke-width: 9;
-  stroke-dasharray: 160;
-  stroke-dashoffset: 160;
 }
 
-/* CSS Fallback 10s Loop (used when GSAP is offline; disabled when .is-gsap-scribble is active) */
-#hero-heading:not(.is-gsap-scribble) .scribble-fill {
-  animation: scribble-fill-cycle 11.6s ease-in-out infinite;
+/* Offline Fallback 5-Second Redraw Cycle (only activated via JS .scribble-fallback-loop when GSAP is unavailable) */
+#hero-heading.scribble-fallback-loop .scribble {
+  animation: scribble-svg-fade-5s 6.6s ease-in-out infinite;
 }
 
-#hero-heading:not(.is-gsap-scribble) .scribble-first .s1 { animation: scribble-loop-first-1 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading:not(.is-gsap-scribble) .scribble-first .s2 { animation: scribble-loop-first-2 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading:not(.is-gsap-scribble) .scribble-first .s3 { animation: scribble-loop-first-3 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading.scribble-fallback-loop .scribble-first .s1 { animation: scribble-fb-r1 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading.scribble-fallback-loop .scribble-first .s2 { animation: scribble-fb-r2 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading.scribble-fallback-loop .scribble-first .s3 { animation: scribble-fb-r3 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 
-#hero-heading:not(.is-gsap-scribble) .scribble-second .s1 { animation: scribble-loop-second-1 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading:not(.is-gsap-scribble) .scribble-second .s2 { animation: scribble-loop-second-2 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading:not(.is-gsap-scribble) .scribble-second .s3 { animation: scribble-loop-second-3 11.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading.scribble-fallback-loop .scribble-second .s1 { animation: scribble-fb-p1 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading.scribble-fallback-loop .scribble-second .s2 { animation: scribble-fb-p2 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+#hero-heading.scribble-fallback-loop .scribble-second .s3 { animation: scribble-fb-p3 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 
-@keyframes scribble-fill-cycle {
-  0%, 95.5% { opacity: 1; }
-  98.8%, 99.9% { opacity: 0; }
+@keyframes scribble-svg-fade-5s {
+  0%, 93.5% { opacity: 1; }
+  98.8%, 99.8% { opacity: 0; }
   100% { opacity: 1; }
 }
 
-@keyframes scribble-loop-first-1 { 0%, 3.8% { stroke-dashoffset: 260; } 5.5%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 260; } }
-@keyframes scribble-loop-first-2 { 0%, 5.2% { stroke-dashoffset: 220; } 6.8%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 220; } }
-@keyframes scribble-loop-first-3 { 0%, 6.5% { stroke-dashoffset: 160; } 7.9%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 160; } }
+@keyframes scribble-fb-r1 { 0%, 1% { stroke-dashoffset: var(--path-len, 240); } 4%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 240); } }
+@keyframes scribble-fb-r2 { 0%, 3.6% { stroke-dashoffset: var(--path-len, 210); } 6.5%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 210); } }
+@keyframes scribble-fb-r3 { 0%, 6.2% { stroke-dashoffset: var(--path-len, 150); } 8.8%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 150); } }
 
-@keyframes scribble-loop-second-1 { 0%, 8.8% { stroke-dashoffset: 260; } 10.5%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 260; } }
-@keyframes scribble-loop-second-2 { 0%, 10.2% { stroke-dashoffset: 220; } 11.8%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 220; } }
-@keyframes scribble-loop-second-3 { 0%, 11.4% { stroke-dashoffset: 160; } 12.8%, 99.5% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 160; } }
+@keyframes scribble-fb-p1 { 0%, 9.6% { stroke-dashoffset: var(--path-len, 240); } 12.6%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 240); } }
+@keyframes scribble-fb-p2 { 0%, 12.2% { stroke-dashoffset: var(--path-len, 210); } 15.1%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 210); } }
+@keyframes scribble-fb-p3 { 0%, 14.8% { stroke-dashoffset: var(--path-len, 150); } 17.5%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 150); } }
 
 /* Seamless, Background-less Dual-Theme Animated O.B.E. Motion Emblem
    IMPORTANT: Never set transform, opacity < 1, overflow: hidden, or isolation: isolate
@@ -607,6 +600,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.35rem;
 }
 
 .obe-motion-trigger {
@@ -680,6 +674,25 @@ button {
   color: var(--maroon);
 }
 
+.arabic-greeting {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.38em;
+  font-family: 'ZeyadaCustom', 'Cairo', sans-serif;
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  font-weight: normal;
+  letter-spacing: 0;
+  line-height: 1.35;
+  margin: 0;
+  color: var(--maroon);
+  transition: color 0.35s ease;
+}
+
+:root[data-theme="dark"] .arabic-greeting {
+  color: var(--gold);
+}
+
 /* Profile Spread: Portrait + Editorial Serif Bio */
 .profile-spread {
   display: grid;
@@ -744,23 +757,8 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--gold-text);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.85rem;
   transition: color 0.35s ease;
-}
-
-.arabic-greeting {
-  font-family: 'ZeyadaCustom', 'Cairo', sans-serif;
-  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
-  font-weight: normal;
-  line-height: 1.35;
-  color: var(--maroon);
-  width: fit-content;
-  margin: 0.25rem auto 0.75rem 0;
-  transition: color 0.35s ease;
-}
-
-:root[data-theme="dark"] .arabic-greeting {
-  color: var(--gold);
 }
 
 .editorial-bio {
@@ -781,9 +779,10 @@ button {
 }
 
 .editorial-bio .bio-lead {
-  font-size: 1.26rem;
-  line-height: 1.65;
+  font-size: 1.24rem;
+  line-height: 1.62;
   color: var(--ink);
+  margin-bottom: 1.15rem;
 }
 
 .editorial-bio strong {
@@ -796,23 +795,424 @@ button {
   color: var(--maroon);
 }
 
-.pillar-tags {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.45rem 0 1.85rem;
-}
-
-.pillar-tags li {
-  font-size: 0.79rem;
-  font-weight: 600;
-  color: var(--ink-muted);
+/* ==========================================================================
+   Interactive Spider-Web Story ("Weave the Web")
+   ========================================================================== */
+.story-web-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 0.34rem 0.75rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  margin: 0 0 1.55rem;
+  overflow: hidden;
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.3s ease;
+}
+
+.story-web-card.is-web-complete {
+  border-color: var(--card-hover-border);
+}
+
+.story-web-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.58rem 0.95rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+:root[data-theme="dark"] .story-web-topbar {
+  background: var(--surface-elevated);
+}
+
+.story-web-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
+}
+
+.story-web-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+
+.story-web-card.is-web-complete .story-web-status {
+  color: var(--maroon);
+}
+
+:root[data-theme="dark"] .story-web-card.is-web-complete .story-web-status {
+  color: var(--gold);
+}
+
+.story-web-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.story-web-ctrl {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--maroon);
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 0.2rem 0.58rem;
   border-radius: 999px;
-  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    transform 0.16s var(--ease-editorial);
+}
+
+.story-web-ctrl:hover {
+  background: var(--maroon-tint);
+  border-color: var(--maroon);
+}
+
+.story-web-ctrl:active {
+  transform: scale(0.96);
+}
+
+.story-web-ctrl[hidden] {
+  display: none;
+}
+
+.story-web-ctrl-muted {
+  color: var(--ink-muted);
+  border-color: var(--border);
+}
+
+.story-web-ctrl-muted:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--tag-bg);
+}
+
+.story-web-body {
+  display: grid;
+  grid-template-columns: minmax(248px, 0.96fr) minmax(0, 1.04fr);
+  align-items: stretch;
+}
+
+.story-web-canvas-wrap {
+  padding: 0.65rem 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, var(--maroon-tint) 0%, transparent 72%);
+  border-right: 1px solid var(--border);
+  transition: border-color 0.35s ease;
+}
+
+.story-web-svg {
+  width: 100%;
+  max-width: 345px;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+
+/* Faint Architectural Guide Web */
+.web-guides line,
+.web-guides polygon,
+.web-guides path {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-opacity: 0.14;
+  stroke-width: 1;
+  stroke-dasharray: 2.2 3.2;
+}
+
+:root[data-theme="dark"] .web-guides line,
+:root[data-theme="dark"] .web-guides polygon,
+:root[data-theme="dark"] .web-guides path {
+  stroke-opacity: 0.2;
+}
+
+/* Woven Silk Threads */
+.web-thread {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.web-thread.is-woven {
+  opacity: 1;
+}
+
+.web-thread-primary {
+  stroke: var(--maroon);
+  stroke-width: 1.75;
+}
+
+.web-thread-outer {
+  stroke: var(--maroon);
+  stroke-width: 1.45;
+}
+
+.web-thread-gold {
+  stroke: var(--gold);
+  stroke-width: 1.25;
+}
+
+.web-thread-subtle {
+  stroke: var(--gold-text);
+  stroke-opacity: 0.55;
+  stroke-width: 1.05;
+}
+
+/* Central O.B.E. Anchor Hub */
+.web-hub-halo {
+  fill: var(--gold-tint);
+  stroke: var(--gold);
+  stroke-width: 1;
+  stroke-opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke-opacity 0.35s ease, fill 0.35s ease;
+}
+
+.story-web-card.is-web-complete .web-hub-halo {
+  stroke-opacity: 0.95;
+  animation: hubGoldPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes hubGoldPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.42;
+  }
+}
+
+.web-hub-disc {
+  fill: var(--maroon-bg);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+
+.web-hub-label {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  fill: #FAF5EA;
+}
+
+/* 4 Interactive Pillar Nodes */
+.web-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.web-node-hit {
+  fill: transparent;
+}
+
+.web-node-pulse {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.web-node.is-recommended .web-node-pulse {
+  opacity: 0.9;
+  animation: nodeRecommendPulse 2s ease-out infinite;
+}
+
+@keyframes nodeRecommendPulse {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+.web-node-disc {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+  transition: fill 0.22s ease, stroke 0.22s ease, transform 0.2s var(--ease-editorial);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.web-node-num {
+  font-family: var(--font-sans);
+  font-size: 9.2px;
+  font-weight: 800;
+  fill: var(--ink-muted);
+  transition: fill 0.22s ease;
+  pointer-events: none;
+}
+
+.web-node-title {
+  font-family: var(--font-sans);
+  font-size: 10.6px;
+  font-weight: 700;
+  fill: var(--ink-muted);
+  transition: fill 0.22s ease;
+  pointer-events: none;
+}
+
+.web-node:hover .web-node-disc,
+.web-node:focus-visible .web-node-disc {
+  stroke: var(--maroon);
+  transform: scale(1.09);
+}
+
+.web-node:focus-visible .web-node-pulse {
+  opacity: 1;
+  animation: none;
+  stroke: var(--maroon);
+  stroke-width: 2;
+}
+
+.web-node:hover .web-node-title,
+.web-node:focus-visible .web-node-title {
+  fill: var(--ink);
+}
+
+.web-node.is-connected .web-node-disc {
+  fill: var(--surface-elevated);
+  stroke: var(--maroon);
+}
+
+.web-node.is-connected .web-node-num,
+.web-node.is-connected .web-node-title {
+  fill: var(--maroon);
+}
+
+.web-node.is-selected .web-node-disc {
+  fill: var(--maroon-bg);
+  stroke: var(--gold);
+  stroke-width: 2;
+  transform: scale(1.1);
+}
+
+.web-node.is-selected .web-node-num {
+  fill: #FAF5EA;
+}
+
+.web-node.is-selected .web-node-title {
+  fill: var(--ink);
+  font-weight: 800;
+}
+
+/* Live Story Readout Panel */
+.story-web-panel {
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.story-web-panel-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.story-web-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--gold-text);
+}
+
+.story-web-heading {
+  font-size: 1.04rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.story-web-desc {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: var(--ink-body);
+  text-wrap: pretty;
+  margin-top: 0.1rem;
+}
+
+.story-web-synthesis {
+  margin-top: 0.45rem;
+  padding-top: 0.48rem;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--maroon);
+  text-wrap: pretty;
+}
+
+:root[data-theme="dark"] .story-web-synthesis {
+  color: var(--gold);
+}
+
+.story-web-synthesis[hidden] {
+  display: none;
+}
+
+.story-web-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.story-web-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--maroon-tint);
+  border: 1px solid var(--maroon-border);
+  color: var(--maroon);
+  font-size: 0.79rem;
+  font-weight: 700;
+  padding: 0.38rem 0.82rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, gap 0.2s var(--ease-editorial),
+    transform 0.16s var(--ease-editorial);
+}
+
+.story-web-next:hover {
+  background: var(--maroon-tint-strong);
+  border-color: var(--maroon);
+  gap: 0.58rem;
+}
+
+.story-web-next:active {
+  transform: scale(0.97);
 }
 
 /* CTA Buttons */
@@ -2021,6 +2421,16 @@ button {
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1024px) {
+  .story-web-body {
+    grid-template-columns: 1fr;
+  }
+
+  .story-web-canvas-wrap {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0.75rem 0.55rem;
+  }
+
   .pillars-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2259,17 +2669,17 @@ button {
   .project-card.is-entering,
   .nav-links.is-open,
   .carousel-slide.is-active,
-  .currently-pulse {
+  .currently-pulse,
+  .web-node.is-recommended .web-node-pulse,
+  .story-web-card.is-web-complete .web-hub-halo {
     animation: none;
   }
 
-  #hero-heading .scribble-reveal {
-    animation: none !important;
-    stroke-dashoffset: 0 !important;
-  }
-
+  #hero-heading .scribble,
+  #hero-heading .scribble-reveal,
   #hero-heading .scribble-fill {
     animation: none !important;
+    stroke-dashoffset: 0 !important;
     opacity: 1 !important;
   }
 }
