@@ -546,51 +546,195 @@ button {
   pointer-events: none;
 }
 
-.scribble-fill {
-  fill: #F5C71A;
-}
-
-/* Visible by default in CSS (so strokes render cleanly if JS is disabled).
-   No default CSS animation/transition on paths so GSAP stroke-dashoffset updates never conflict. */
-.scribble-reveal {
+/* Pure CSS 7s Synchronized Loop (draws Research -> Practice, holds ~5s, fades out together, loops) */
+.scribble-stroke {
   fill: none;
-  stroke: #FFFFFF;
-  stroke-width: 10;
+  stroke: #F5C71A;
+  stroke-width: 6.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
 }
 
-.scribble-reveal.s2,
-.scribble-reveal.s3 {
-  stroke-width: 9;
+.scribble-stroke.pass-2 {
+  stroke-width: 5.4;
 }
 
-/* Offline Fallback 5-Second Redraw Cycle (only activated via JS .scribble-fallback-loop when GSAP is unavailable) */
-#hero-heading.scribble-fallback-loop .scribble {
-  animation: scribble-svg-fade-5s 6.6s ease-in-out infinite;
+.scribble-stroke.pass-3 {
+  stroke-width: 4.8;
 }
 
-#hero-heading.scribble-fallback-loop .scribble-first .s1 { animation: scribble-fb-r1 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading.scribble-fallback-loop .scribble-first .s2 { animation: scribble-fb-r2 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading.scribble-fallback-loop .scribble-first .s3 { animation: scribble-fb-r3 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.scribble-research .pass-1 { animation: scribble-r1 7s linear infinite; }
+.scribble-research .pass-2 { animation: scribble-r2 7s linear infinite; }
+.scribble-research .pass-3 { animation: scribble-r3 7s linear infinite; }
 
-#hero-heading.scribble-fallback-loop .scribble-second .s1 { animation: scribble-fb-p1 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading.scribble-fallback-loop .scribble-second .s2 { animation: scribble-fb-p2 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-#hero-heading.scribble-fallback-loop .scribble-second .s3 { animation: scribble-fb-p3 6.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.scribble-practice .pass-1 { animation: scribble-p1 7s linear infinite; }
+.scribble-practice .pass-2 { animation: scribble-p2 7s linear infinite; }
+.scribble-practice .pass-3 { animation: scribble-p3 7s linear infinite; }
 
-@keyframes scribble-svg-fade-5s {
-  0%, 93.5% { opacity: 1; }
-  98.8%, 99.8% { opacity: 0; }
-  100% { opacity: 1; }
+@keyframes scribble-r1 {
+  0% {
+    stroke-dashoffset: 102;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  4.5%,
+  93% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98%,
+  99% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  99.01%,
+  100% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
 }
 
-@keyframes scribble-fb-r1 { 0%, 1% { stroke-dashoffset: var(--path-len, 240); } 4%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 240); } }
-@keyframes scribble-fb-r2 { 0%, 3.6% { stroke-dashoffset: var(--path-len, 210); } 6.5%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 210); } }
-@keyframes scribble-fb-r3 { 0%, 6.2% { stroke-dashoffset: var(--path-len, 150); } 8.8%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 150); } }
+@keyframes scribble-r2 {
+  0%,
+  3.49% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  3.5% {
+    stroke-dashoffset: 102;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  8%,
+  93% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98%,
+  99% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  99.01%,
+  100% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+}
 
-@keyframes scribble-fb-p1 { 0%, 9.6% { stroke-dashoffset: var(--path-len, 240); } 12.6%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 240); } }
-@keyframes scribble-fb-p2 { 0%, 12.2% { stroke-dashoffset: var(--path-len, 210); } 15.1%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 210); } }
-@keyframes scribble-fb-p3 { 0%, 14.8% { stroke-dashoffset: var(--path-len, 150); } 17.5%, 99.4% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: var(--path-len, 150); } }
+@keyframes scribble-r3 {
+  0%,
+  6.99% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  7% {
+    stroke-dashoffset: 102;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  11.5%,
+  93% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98%,
+  99% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  99.01%,
+  100% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+}
+
+@keyframes scribble-p1 {
+  0%,
+  11.99% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  12% {
+    stroke-dashoffset: 102;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  16.5%,
+  93% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98%,
+  99% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  99.01%,
+  100% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+}
+
+@keyframes scribble-p2 {
+  0%,
+  15.49% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  15.5% {
+    stroke-dashoffset: 102;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  20%,
+  93% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98%,
+  99% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  99.01%,
+  100% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+}
+
+@keyframes scribble-p3 {
+  0%,
+  18.99% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+  19% {
+    stroke-dashoffset: 102;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  23.5%,
+  93% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  98%,
+  99% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  99.01%,
+  100% {
+    stroke-dashoffset: 102;
+    opacity: 0;
+  }
+}
 
 /* Seamless, Background-less Dual-Theme Animated O.B.E. Motion Emblem
    IMPORTANT: Never set transform, opacity < 1, overflow: hidden, or isolation: isolate
@@ -691,6 +835,12 @@ button {
 
 :root[data-theme="dark"] .arabic-greeting {
   color: var(--gold);
+}
+
+.greeting-smiley {
+  display: inline-block;
+  unicode-bidi: isolate;
+  transform: translateY(-0.04em);
 }
 
 /* Profile Spread: Portrait + Editorial Serif Bio */
@@ -2675,11 +2825,9 @@ button {
     animation: none;
   }
 
-  #hero-heading .scribble,
-  #hero-heading .scribble-reveal,
-  #hero-heading .scribble-fill {
-    animation: none !important;
-    stroke-dashoffset: 0 !important;
-    opacity: 1 !important;
+  .scribble-stroke {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
